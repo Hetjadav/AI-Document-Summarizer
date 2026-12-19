@@ -1,0 +1,51 @@
+name: Keep Streamlit Apps Awake
+
+on:
+  schedule:
+    - cron: '0 */8 * * *'
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Wake up Streamlit apps
+        run: |
+          python -c "
+          from playwright.sync_api import sync_playwright
+
+          urls = [
+              'https://streamlit.app',
+              'https://ai-document-summarizer-3r6jidaz9gjwowp9x3qwzj.streamlit.app/'
+          ]
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              
+              for url in urls:
+                  print(f'Checking {url}...')
+                  page.goto(url, wait_until='networkidle')
+                  
+                  # Click the wake-up button if the app is sleeping
+                  wake_button = page.locator('button:has-text(\"Yes, get this app back up\")')
+                  if wake_button.count() > 0:
+                      wake_button.click()
+                      page.wait_for_timeout(15000)
+                      print(f'{url} was sleeping—clicked wake-up button!')
+                  else:
+                      page.wait_for_timeout(5000)
+                      print(f'{url} is already awake!')
+                      
+              browser.close()
+          "
