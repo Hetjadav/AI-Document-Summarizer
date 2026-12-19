@@ -1,0 +1,8 @@
+streamlit>=1.35,<2
+transformers>=4.40,<5
+torch>=2.2
+sentencepiece>=0.2
+pypdf>=4
+python-docx>=1.1
+Werkzeug>=3
+psycopg[binary]>=3.2,<4

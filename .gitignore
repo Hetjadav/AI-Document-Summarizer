@@ -1,0 +1,7 @@
+.venv/
+.streamlit/secrets.toml
+*.db
+__pycache__/
+app_backup.py
+test_db.py
+check_secrets.py
