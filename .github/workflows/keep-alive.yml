@@ -1,4 +1,4 @@
-name: Keep Streamlit Apps Awake
+name: Keep Streamlit App Awake
 
 on:
   schedule:
@@ -19,33 +19,25 @@ jobs:
           pip install playwright
           playwright install chromium
 
-      - name: Wake up Streamlit apps
+      - name: Wake up Streamlit app
         run: |
           python -c "
           from playwright.sync_api import sync_playwright
 
-          urls = [
-              'https://streamlit.app',
-              'https://ai-document-summarizer-3r6jidaz9gjwowp9x3qwzj.streamlit.app/'
-          ]
-
           with sync_playwright() as p:
               browser = p.chromium.launch()
               page = browser.new_page()
+              page.goto('https://ai-document-summarizer-3r6jidaz9gjwowp9x3qwzj.streamlit.app/', wait_until='networkidle')
               
-              for url in urls:
-                  print(f'Checking {url}...')
-                  page.goto(url, wait_until='networkidle')
+              # Click the wake-up button if the app is sleeping
+              wake_button = page.locator('button:has-text(\"Yes, get this app back up\")')
+              if wake_button.count() > 0:
+                  wake_button.click()
+                  page.wait_for_timeout(15000)
+                  print('App was sleeping—clicked wake-up button!')
+              else:
+                  page.wait_for_timeout(5000)
+                  print('App is already awake!')
                   
-                  # Click the wake-up button if the app is sleeping
-                  wake_button = page.locator('button:has-text(\"Yes, get this app back up\")')
-                  if wake_button.count() > 0:
-                      wake_button.click()
-                      page.wait_for_timeout(15000)
-                      print(f'{url} was sleeping—clicked wake-up button!')
-                  else:
-                      page.wait_for_timeout(5000)
-                      print(f'{url} is already awake!')
-                      
               browser.close()
           "
